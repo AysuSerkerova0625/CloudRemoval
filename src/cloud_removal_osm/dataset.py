@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import S1_ROOT, S2_ROOT, S2_CLOUDY_ROOT
+from .config import SEN12MS_ROOT
 
 
 # ---------------------------------------------------------------------
@@ -97,25 +99,44 @@ def index_tif_files(root: Path) -> dict[SampleKey, Path]:
 
 
 
-def find_matched_samples() -> list[MatchedSample]:
-    """Find keys existing in all three dataset branches."""
-    print("Indexing dataset files...")
+def find_matched_samples(
+    season: str = "summer",
+) -> list[MatchedSample]:
 
-    s1_index = index_tif_files(S1_ROOT)
-    clear_index = index_tif_files(S2_ROOT)
-    cloudy_index = index_tif_files(S2_CLOUDY_ROOT)
+    season_root = SEN12MS_ROOT / season
+
+    s1_root = season_root / "s1"
+    s2_root = season_root / "s2"
+    s2_cloudy_root = season_root / "s2_cloudy"
+
+    print(f"Indexing {season} dataset files...")
+
+    s1_index = index_tif_files(s1_root)
+    clear_index = index_tif_files(s2_root)
+    cloudy_index = index_tif_files(s2_cloudy_root)
 
     shared_keys = sorted(
-        set(s1_index) & set(clear_index) & set(cloudy_index),
+        set(s1_index)
+        & set(clear_index)
+        & set(cloudy_index),
         key=lambda key: (key.roi_id, key.patch_id),
     )
 
-    missing_s1 = (set(clear_index) | set(cloudy_index)) - set(s1_index)
-    missing_clear = (set(s1_index) | set(cloudy_index)) - set(clear_index)
-    missing_cloudy = (set(s1_index) | set(clear_index)) - set(cloudy_index)
+    missing_s1 = (
+        set(clear_index) | set(cloudy_index)
+    ) - set(s1_index)
+
+    missing_clear = (
+        set(s1_index) | set(cloudy_index)
+    ) - set(clear_index)
+
+    missing_cloudy = (
+        set(s1_index) | set(clear_index)
+    ) - set(cloudy_index)
 
     print("\nDataset index summary")
     print("-" * 60)
+    print(f"Season:                    {season}")
     print(f"Sentinel-1 files:          {len(s1_index):,}")
     print(f"Cloud-free S2 files:       {len(clear_index):,}")
     print(f"Cloudy S2 files:           {len(cloudy_index):,}")
@@ -125,7 +146,9 @@ def find_matched_samples() -> list[MatchedSample]:
     print(f"Keys missing cloudy S2:    {len(missing_cloudy):,}")
 
     if not shared_keys:
-        raise RuntimeError("No complete S1/S2/S2-cloudy triplets were found.")
+        raise RuntimeError(
+            f"No complete triplets found for season '{season}'."
+        )
 
     return [
         MatchedSample(
@@ -136,4 +159,3 @@ def find_matched_samples() -> list[MatchedSample]:
         )
         for key in shared_keys
     ]
-

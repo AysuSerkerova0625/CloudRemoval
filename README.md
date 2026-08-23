@@ -59,26 +59,73 @@ data/raw/SEN12MS-CR/summer/
 
 ## Run dataset exploration
 
+The `explore_dataset.py` script explores randomly selected matched Sentinel-1, cloud-free Sentinel-2, and cloudy Sentinel-2 samples from a selected season.
+
 From the project root, run:
 
-``` 
-PYTHONPATH=src python scripts/explore_dataset.py --samples 5
+```bash
+PYTHONPATH=src python scripts/explore_dataset.py \
+    --season summer \
+    --samples 5
 ```
 
-This randomly selects five matched samples and opens their visualization windows.
+This selects five random matched triplets from the summer subset, verifies their metadata, calculates band statistics, and generates visualization figures.
 
-To save the figures without opening windows:
+The script supports:
 
-```
-PYTHONPATH=src python scripts/explore_dataset.py --samples 5 --no-show
+- `--season` — dataset season: `spring`, `summer`, `fall`, or `winter`
+- `--samples` — number of random matched samples to explore
+- `--seed` — random seed for reproducible sample selection
+- `--no-show` — save figures without opening visualization windows
+
+To process and save the figures without opening them:
+
+```bash
+PYTHONPATH=src python scripts/explore_dataset.py \
+    --season summer \
+    --samples 5 \
+    --no-show
 ```
 
 To use a different reproducible random selection:
 
-```
+```bash
 PYTHONPATH=src python scripts/explore_dataset.py \
+    --season summer \
     --samples 5 \
     --seed 100
+```
+
+The same script can be used for other seasons once their data is available by changing the `--season` argument, for example:
+
+```bash
+PYTHONPATH=src python scripts/explore_dataset.py \
+    --season winter \
+    --samples 5
+```
+
+
+
+## Visualization
+
+The `visualize.py` script can be used to randomly select and visualize individual Sentinel-1, cloud-free Sentinel-2, or cloudy Sentinel-2 images from a selected season.
+
+The script supports the following arguments:
+
+- `--season` — dataset season: `spring`, `summer`, `fall`, `winter`, or `all`
+- `--type` — image type: `s1`, `s2`, or `s2_cloudy`
+- `--count` — number of random images to visualize per season
+- `--seed` — random seed for reproducible image selection
+
+### Examples
+
+Visualize 5 random cloud-free Sentinel-2 images from the summer subset:
+
+```bash
+PYTHONPATH=src python scripts/visualize.py \
+    --season summer \
+    --type s2 \
+    --count 5
 ```
 
 ## What the script does
